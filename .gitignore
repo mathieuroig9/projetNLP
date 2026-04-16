@@ -1,0 +1,46 @@
+# Gros fichiers de données / embeddings — à ne pas push
+arkindex_archelec/
+data/
+glove.6B.300d.txt
+*.vec
+*.vec.gz
+*.bin
+*.sqlite
+*.parquet
+*.pkl
+*.npy
+
+# Fichiers PDF volumineux (articles de référence)
+articleprincipal.pdf
+stageEconomie.pdf
+stageEconomie-4.pdf
+soutenance_stage_2AD.pdf
+maelrendu.pdf
+ProjetNLP.pdf
+
+# Documents internes
+PROJECT.md
+mail_prof.md
+
+# Caches Python / outputs
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.DS_Store
+
+# LaTeX auxiliaries
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Environnements virtuels
+venv/
+.venv/
+env/
