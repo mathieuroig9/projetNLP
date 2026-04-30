@@ -4,6 +4,7 @@
 \usepackage[english]{babel}
 \makeatletter\newif\if@anonymous\makeatother
 \usepackage[preprint,nonatbib]{neurips_2026}
+
 \makeatletter
 \renewcommand{\@notice}{}
 \renewcommand{\@noticestring}{}
@@ -18,6 +19,8 @@
 \let\oldsubsection\subsection
 \renewcommand{\subsection}{\FloatBarrier\oldsubsection}
 
+
+
 \title{How Extreme Are Extremes? Measuring Lexical Polarization\\Across the French Political Spectrum (1958--1993)}
 
 \author{
@@ -27,8 +30,10 @@
 }
 
 \begin{document}
+\newgeometry{top=0.8in, bottom=0.8in, left=1in, right=1in, headheight=12pt, headsep=25pt, footskip=30pt}
 
 \maketitle
+\thispagestyle{plain}
 
 \begin{abstract}
 This paper applies the \emph{\`a la carte} (ALC) embedding regression of Rodriguez, Spirling, and Stewart~\cite{rodriguez2022} to 7{,}665 \emph{professions de foi} from nine French legislative elections between 1958 and 1993. Because the French multi-party system contains several families rather than just two, it makes room for a question that was not easy to ask in the original bipartisan US study: are extreme parties really more lexically distinctive than the moderates, or is that an assumption? Every target word we study is significantly polarized between left and right ($p<0.001$ under permutation), and the dynamics over time differ across themes: education and taxation reach their highest polarization at the end of the window, while immigration and unemployment peak earlier. Projecting the FastText vocabulary directly onto the estimated left--right axis produces clean lexical contrasts. For \emph{immigration}, the left end is populated by \emph{progressiste} and \emph{primordiale}, the right end by \emph{d\'elinquance} and \emph{expulsions}. When the same axis is used to locate each fine-grained family, the spectrum is not the straight line one might expect. Only two of the eight themes yield the monotonic ordering. On several themes the PS sits further from the centre than the PCF itself; and on a 1993-only reference axis, the FN sits inside the mainstream right bloc rather than past it on every theme. One last observation, which the original protocol does not flag, is that families which enter the corpus only at the end of the window (the ecologists, the FN) shift substantially between the aggregated and the time-matched axis, showing how much aggregation choices can move centroids around in a long multi-party corpus. The code and data pipeline are released.
@@ -60,7 +65,7 @@ The paper applies ALC to French with pre-trained FastText embeddings and the pre
 The Archelec corpus contains scanned and OCR'd \emph{professions de foi} for French legislative elections. Each raw file corresponds to a scanned document page, encoded with metadata in the filename: election identifier, year, department code, constituency number, election round, and document type. We keep only professions de foi (tagged \texttt{PF}), discarding ballots (\texttt{BV}) and OCR processing artifacts. Multi-page documents belonging to the same candidate are concatenated. We cover nine elections: 1958, 1962, 1967, 1968, 1973, 1978, 1981, 1988, 1993. The 1973--1993 texts come from Arkindex transcriptions; the 1958--1968 texts come from the Internet Archive DjVu OCR. After aggregation the corpus contains 7{,}730 documents.
 
 \subsection{Party classification}
-The Archelec metadata catalogue contains 849 unique values in the \texttt{titulaire-soutien} field, often composite (e.g.\ ``Rassemblement pour la R\'epublique;Union pour la d\'emocratie fran\c{c}aise''). We map each party to one of seven categories: \emph{extr\^eme gauche} (PCF, LO, LCR), \emph{gauche} (PS, SFIO, MRG, PSU, radicaux de gauche), \emph{\'ecologiste} (Verts, G\'en\'eration \'Ecologie), \emph{droite} (UNR, RPR, UDF, MRP, RI, CDS), \emph{extr\^eme droite} (FN, Parti des forces nouvelles), \emph{non mentionn\'e}, and \emph{autre}. Composite labels are resolved by taking the majority category. For the binary regression in Section~4, we collapse these into left (extr\^eme gauche + gauche) and right (droite + extr\^eme droite). After the quality filter of Section~\ref{sec:quality} this yields 3{,}678 labelled-left and 1{,}917 labelled-right documents (73.0\% coverage), with the per-election counts reported in Table~\ref{tab:stats}.
+The Archelec metadata catalogue contains 849 unique values in the \texttt{titulaire-soutien} field, often composite (e.g.\ ``Rassemblement pour la R\'epublique;Union pour la d\'emocratie fran\c{c}aise''). We map each party to one of seven categories: \emph{extr\^eme gauche} (PCF, LO, LCR), \emph{gauche} (PS, SFIO, MRG, PSU, radicaux de gauche), \emph{\'ecologiste} (Verts, G\'en\'eration \'Ecologie), \emph{droite} (UNR, RPR, UDF, MRP, RI, CDS), \emph{extr\^eme droite} (FN, Parti des forces nouvelles), \emph{non mentionn\'e}, and \emph{autre}. Composite labels are resolved by taking the majority category.
 
 One classification choice deserves to be made explicit. We group the centrist parties (MRP, CDS, UDF, and their derivatives) together with the Gaullist right rather than treating them as a separate \emph{centre} category. This reflects their parliamentary alignment and electoral coalitions with the RPR throughout the period, and follows the standard French political-science practice of treating the ``centre'' as a posture within the right-wing bloc rather than as an autonomous political force. This is also consistent with the binary left--right structure of legislative politics under the Fifth Republic, in which centrist parties have systematically governed with the right. A reviewer could reasonably prefer a six-category classification with an autonomous centre; we leave that as an extension.
 
@@ -70,18 +75,18 @@ OCR quality is not uniform across elections. We build a simple quality score for
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.95\textwidth]{img/15_data_quality.png}
+\includegraphics[width=0.75\textwidth]{img/15_data_quality.png}
 \caption{OCR quality by election. The score, known-word rate and document length are broadly comparable across years; the 1958--1968 elections (older DjVu OCR) show a modest but acceptable drop compared to 1973--1993.}
 \label{fig:quality}
 \end{figure}
 
 We also check that no systematic quality bias exists between left and right: the median quality scores are 0.622 (left) versus 0.619 (right), and Figure~\ref{fig:quality_bord} shows this stability holds election by election. This makes it unlikely that the left--right contrasts we report in later sections are driven by OCR asymmetries.
 
-Visual inspection of random samples nonetheless makes clear that the two pipelines do not deliver the same fine-grained quality. The Arkindex output is markedly cleaner: proper nouns, apostrophes and dates are well preserved. The DjVu output of 1958--1968 contains noticeably more character substitutions (\textit{Ia} for \textit{la}, \textit{Electears} for \textit{Electeurs}), broken apostrophes (\textit{j ai}, \textit{qu \`a}), occasional random noise inserted in running text, years misread (\textit{1958} read as \textit{1968}). Our quality score, which mostly weights the recognition of frequent function words, does not capture this finer difference because frequent words remain reliably recognized in both pipelines. Since the ALC method itself relies on frequent context words around the target term, the limitation of our score aligns with the limitation of the downstream measure: the kind of OCR errors that hurt readability the most (proper nouns, exact dates, fine punctuation) are not the ones the method actually depends on. We therefore use the two corpora jointly, while acknowledging that any analysis requiring high-precision named-entity or date extraction would need a more demanding quality check.
+Visual inspection of random samples shows that the Arkindex output is markedly cleaner than the 1958--1968 DjVu output, which contains more character substitutions (\textit{Ia} for \textit{la}), broken apostrophes and misread years. Our quality score does not capture this because it weights frequent function words, which both pipelines recognize reliably. ALC similarly depends on frequent context words around the target term, so the kinds of OCR errors that hurt readability most (proper nouns, dates, fine punctuation) are not the ones the method depends on. The two corpora can therefore be used jointly, with the caveat that high-precision named-entity or date extraction would require a more demanding quality check.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{img/16_quality_vs_politics.png}
+\includegraphics[width=0.7\textwidth]{img/16_quality_vs_politics.png}
 \caption{Mean OCR quality score by political side and election. No systematic bias between left and right across the corpus.}
 \label{fig:quality_bord}
 \end{figure}
@@ -109,13 +114,10 @@ Total & 637 & 790 & 841 & 763 & 896 & 891 & 818 & 1{,}000 & 1{,}029 & 7{,}665 \\
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\textwidth]{img/02_docs_par_annee_categorie.png}
+\includegraphics[width=0.65\textwidth]{img/02_docs_par_annee_categorie.png}
 \caption{Fine-grained political family distribution by election. Ecologists only appear in 1993; extreme-right (FN) rises after 1988.}
 \label{fig:categories}
 \end{figure}
-
-\subsection{Preprocessing}
-We remove OCR artefacts (checkbox symbols, ``Sciences Po / fonds CEVIPOF'' headers, printer footers), normalize whitespace, lowercase the text, and tokenize on whitespace. We do \textbf{not} remove stopwords, following Rodriguez et al.~\cite{rodriguez2022}: preprocessing of ALC contexts must match the preprocessing of the corpus on which the transformation matrix was estimated (here, French Wikipedia, which contains stopwords).
 
 \section{Method}
 
@@ -165,7 +167,7 @@ The first limitation is that the aggregated $\boldsymbol{\beta}$ hides any tempo
 
 The second limitation concerns interpretation. Looking at the nearest neighbors of the left and right centroids separately (Section~\ref{sec:ppv}), we find that the two lists overlap enough that the real partisan contrasts are hard to see. We therefore project the whole FastText vocabulary onto the estimated axis $\hat{\mathbf{d}}$ directly (Section~\ref{sec:projection}). Words with the most negative and most positive projection are read as the ones that maximize the left--right contrast, which produces sharper lists than the per-centroid nearest neighbors.
 
-The third limitation is flagged only briefly in~\cite{rodriguez2022}, where temporal drift of contexts is treated as a secondary concern. In a multi-party corpus where some families appear only at the end of the window (the ecologists in 1993, the FN essentially after 1988), this becomes a first-order question. We show in Section~\ref{sec:stability} that both the ecologists and the FN move substantially on $\hat{\mathbf{d}}$ depending on whether the axis is fitted on the whole window or on 1993 alone, and that the two shifts share the same structural cause. Rather than treating this as a minor robustness footnote, we report the sensitivity itself as a finding.
+The third limitation is flagged only briefly in~\cite{rodriguez2022}, where temporal drift of contexts is treated as a secondary concern. In a multi-party corpus where some families appear only at the end of the window (the ecologists in 1993, the FN essentially after 1988), this becomes a first-order question. We show in Section~\ref{sec:stability} that both the ecologists and the FN move substantially on $\hat{\mathbf{d}}$ depending on whether the axis is fitted on the whole window or on 1993 alone, and that the two shifts share the same structural cause.
 
 \section{Results}
 
@@ -174,7 +176,7 @@ Figure~\ref{fig:beta_norms} shows $\|\boldsymbol{\beta}\|_2$ for each target wor
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\textwidth]{img/10_beta_norms.png}
+\includegraphics[width=0.70\textwidth]{img/10_beta_norms.png}
 \caption{Polarization intensity $\|\boldsymbol{\beta}\|_2$ by target word over the full 1958--1993 corpus. All stars indicate $p<0.001$ from a permutation test with $B=1{,}000$.}
 \label{fig:beta_norms}
 \end{figure}
@@ -194,8 +196,8 @@ Figure~\ref{fig:ppv} shows the top-6 cosine neighbors of the left and right cent
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{img/06_ppv_comparison.png}
-\caption{Top-6 nearest neighbors of the ALC centroids by political side, for six target words. Bold neighbors are distinctive to one side. A substantial share of neighbors is shared across sides, limiting the interpretive power of this approach.}
+\includegraphics[width=0.80\textwidth]{img/06_ppv_comparison.png}
+\caption{Top-6 nearest neighbors of the ALC centroids by political side, for six target words. Bold neighbors are distinctive to one side. }
 \label{fig:ppv}
 \end{figure}
 
@@ -221,7 +223,7 @@ Figure~\ref{fig:temporal} shows $\|\boldsymbol{\beta}\|_2$ computed on each elec
 \caption{Evolution of $\|\boldsymbol{\beta}\|_2$ by election. Red dots are significant ($p<0.05$ under permutation with $B=500$), grey dots are not. The two least polarized target words (\emph{social}, \emph{libert\'e}) are omitted for readability.}
 \label{fig:temporal}
 \end{figure}
-Some words show a clear long-run upward trend: education (\emph{\'ecole}) and taxation (\emph{imp\^ot}) reach their maxima in 1993, consistent with the sharper liberal-versus-statist cleavage that followed Maastricht and the conservative landslide; security (\emph{s\'ecurit\'e}) and employment (\emph{emploi}) follow the same direction. Other words, by contrast, peak much earlier in the period and then recede. Immigration is strongly divisive across 1958--1968, in the context of the Algerian war and the early post-colonial debate, with its highest value at 1968; it falls in the 1970s and most of the 1980s, then climbs back to a high but not record level in 1993 as the Front National takes durable electoral root. Unemployment (\emph{ch\^omage}) reaches its maximum already in 1962, and stays elevated but never quite returns to that level even during the 1993 recession. None of these patterns prove a causal link, but their alignment with known moments of French political history offers some face validity for the measure.
+Some words show a clear long-run upward trend: education (\emph{\'ecole}) and taxation (\emph{imp\^ot}) reach their maxima in 1993, consistent with the cleavage that followed Maastricht and the conservative landslide; security (\emph{s\'ecurit\'e}) and employment (\emph{emploi}) follow the same direction. Other words, by contrast, peak much earlier in the period and then recede. Immigration is strongly divisive across 1958--1968, in the context of the Algerian war and the early post-colonial debate, with its highest value at 1968; it falls in the 1970s and most of the 1980s, then climbs back to a high but not record level in 1993 as the Front National takes durable electoral root. Unemployment (\emph{ch\^omage}) reaches its maximum already in 1962, and stays elevated but never quite returns to that level even during the 1993 recession. None of these patterns prove a causal link, but their alignment with known moments of French political history offers some face validity for the measure.
 
 \subsection{How extreme are extremes?}
 The binary regression so far has aggregated every left-wing party into $\boldsymbol{\mu}_L$ and every right-wing party into $\boldsymbol{\mu}_R$, and used the axis $\hat{\mathbf{d}} = (\boldsymbol{\mu}_R - \boldsymbol{\mu}_L)/\|\boldsymbol{\mu}_R - \boldsymbol{\mu}_L\|$ to separate the two blocs. What happens if we now project the fine-grained families (PCF, PS, ecologists, RPR/UDF, FN) back onto this same axis?
@@ -232,16 +234,18 @@ Because the axis is fit from the binary split, the distinction between extreme a
 \]
 for every target word. Since the axis does not know which parties are extreme, this ordering is a genuine empirical test, not an artefact.
 
-Figure~\ref{fig:spectre} reports the result for the eight most polarized target words. Only \emph{europe} and \emph{emploi} yield the expected monotonic ordering. The other six do not, and the violations fall into two recurring patterns.
+
 
 \begin{figure}[h]
 \centering
 \makebox[\textwidth][c]{\includegraphics[width=1.2\textwidth]{img/14_spectre_politique.png}}
-\caption{Projection of each political family's centroid onto the binary left--right axis $\hat{\mathbf{d}}$ for the eight most polarized target words. Only \textit{europe} and \textit{emploi} are monotonic. The positions of the families that only exist at the end of the corpus (the ecologists and the FN) are revisited against a 1993-only axis in Section~\ref{sec:stability}.}
+\caption{Projection of each political family's centroid onto the binary left--right axis $\hat{\mathbf{d}}$ for the eight most polarized target words. Only \textit{europe} and \textit{emploi} are monotonic.}
 \label{fig:spectre}
 \end{figure}
 
-First, on \textit{immigration}, \textit{s\'ecurit\'e} and \textit{imp\^ot}, the ecologists project to the right of the right bloc. Evaluated against an axis built on 1958--1993 documents, the ecologists' contextual embeddings for these words do lie close to the right-bloc embeddings along $\hat{\mathbf{d}}$. The reading is nonetheless delicate, because the ecologists only appear in our corpus in 1993 while the axis $\hat{\mathbf{d}}$ aggregates 35 years of left/right documents. The question that this view answers is ``how do the 1993 ecologists look relative to a reference axis defined over the whole Fifth Republic?'', and on that question the answer is: on the right side. If instead one asks ``how do the ecologists look relative to their own time, the early 1990s?'', one should re-fit the axis on the same period. We do this in Section~\ref{sec:stability} and the answer is very different. The point is that both views are legitimate, they simply answer different questions about the same data.
+Figure~\ref{fig:spectre} reports the result for the eight most polarized target words. Only \emph{europe} and \emph{emploi} yield the expected monotonic ordering. The other six do not, and the violations fall into two recurring patterns.
+
+First, on \textit{immigration}, \textit{s\'ecurit\'e} and \textit{imp\^ot}, the ecologists project to the right of the right bloc. Evaluated against an axis built on 1958--1993 documents, the ecologists' contextual embeddings for these words do lie close to the right-bloc embeddings along $\hat{\mathbf{d}}$. The reading is nonetheless delicate, because the ecologists only appear in our corpus in 1993 while the axis $\hat{\mathbf{d}}$ aggregates 35 years of left/right documents. The question that this view answers is ``\textbf{how do the 1993 ecologists look relative to a reference axis defined over the whole Fifth Republic?}'', and on that question the answer is: on the right side. If instead one asks ``how do the ecologists look relative to their own time, the early 1990s?'', one should re-fit the axis on the same period. We do this in Section~\ref{sec:stability} and the answer is very different. The point is that both views are legitimate, they simply answer different questions about the same data.
 
 Second, the PS often projects \emph{further} from the centre than the PCF on \textit{famille}, \textit{immigration} and \textit{social}. Read literally: the moderate left is more lexically distinctive on these topics than the extreme left, reversing the implicit ``extremes are more extreme'' assumption. Two readings can explain this. The PCF speaks a class-based and denunciatory register that is partly shared with the broader left rhetoric, leaving its centroid relatively close to the rest of the left. The PS, by contrast, uses a more technocratic and institutional vocabulary (\emph{prestations familiales, cotisations, \'education nationale}) that sets it apart more sharply from both extremes. This is the kind of non-monotonicity that challenges the implicit assumption behind left--right scales: extremes are not, as a matter of vocabulary, the most distinctive parties on every theme.
 
@@ -250,7 +254,6 @@ Second, the PS often projects \emph{further} from the centre than the PCF on \te
 
 The analysis above aggregates every document over 35 years into a single centroid per party family. This aggregation is implicit in the original Rodriguez, Spirling and Stewart~\cite{rodriguez2022} protocol and they discuss it only briefly, treating ``changing contexts over time'' as a second-order concern. In their Congressional Record setting the two parties exist over the full window, so aggregation is relatively innocuous. In our multi-party French setting some families exist only over part of the window (the ecologists are a pure 1993 phenomenon, and the FN's documents are concentrated in 1988--1993), while the axis $\hat{\mathbf{d}}$ is fitted on 35 years of left/right documents. The consequence is not that aggregation is wrong, but that the left--right axis itself is \emph{historical}: it reflects the way the two blocs have spoken over the whole Fifth Republic, not the way they speak at any given moment. A family that exists only at the end of the window is projected against an axis that is largely defined by decades in which they did not exist.
 
-This means the aggregated view and a time-matched view answer different questions. The aggregated view asks: given a left--right axis averaged over 35 years, where do the families' centroids sit relative to each other? The time-matched view asks: within a given election, when all the families are speaking at the same moment, where do they sit relative to the left--right axis of that period? Both are legitimate, and which one to use depends on whether one wants to compare discourses as they evolved historically or as they coexisted in a given moment.
 
 The 1993 election is the only year of our corpus in which all five political families are present simultaneously with reasonable sample sizes. We therefore re-fit $\hat{\mathbf{d}}$ on 1993 documents only and re-project each family's 1993 centroid on it (Figure~\ref{fig:spectre_1993}).
 
@@ -261,19 +264,9 @@ The 1993 election is the only year of our corpus in which all five political fam
 \label{fig:spectre_1993}
 \end{figure}
 
-Two things change and one stays the same, and the two changes are linked. The ecologists no longer project to the right of the right bloc: they sit on the left half of the axis, close to the PCF, which matches the political intuition one has from reading their texts. And the FN no longer sits at the rightmost extreme of the axis: on every one of the eight themes covered by Figure~\ref{fig:spectre_1993}, the FN projects to the left of the RPR/UDF. \\ 
-
-Both observations have a single source. The ecologists and the FN are political families that exist only at the end of the corpus window (the ecologists in 1993, the FN essentially after 1988), while the 35-year axis $\hat{\mathbf{d}}$ is fitted on left/right documents drawn from decades in which they had no presence. That axis encodes a particular vocabulary of post-war French left/right confrontation, Cold War lexicon, etc that families arriving at the end of the window have no particular reason to share. They are therefore projected against a reference they did not help to build. The 1993 axis is different: it is fitted on 323 documents of mainstream right and 283 documents of mainstream left from that single election, so the FN (107 documents) and the ecologists (79 documents) are projected against an axis built by their own contemporaries. Against that reference, the ecologists land where political intuition expects them, and the FN's positions are inside the right bloc rather than past it.\\ 
+Two things change and one stays the same, and the two changes are linked. The ecologists no longer project to the right of the right bloc: they sit on the left half of the axis, close to the PCF, which matches the political intuition one has from reading their texts. And the FN no longer sits at the rightmost extreme of the axis: on every one of the eight themes covered by Figure~\ref{fig:spectre_1993}, the FN projects to the left of the RPR/UDF. \\  
 
 The FN observation is worth pausing on, because it is itself an answer to the central question of this paper, applied to the right side of the spectrum. The aggregated-axis projection of Figure~\ref{fig:spectre} already showed that the PS sits further from the centre than the PCF on \textit{famille}, \textit{\'ecole} and \textit{social}. The 1993-axis projection shows the symmetric pattern on the right: the FN, the extreme party of the right, is not the most lexically distinctive either when measured against its contemporaries. Together with the PCF--PS pattern, this gives the central finding of the paper a symmetric form: at both ends of the French political spectrum, the lexically most distinctive family is the moderate, not the extreme.
-
-\section{Discussion}
-
-We want to put two findings next to one another. The first concerns the temporal trajectory of $\|\boldsymbol{\beta}\|_2$ between 1958 and 1993. The dynamics differ markedly across themes. Education and taxation have their largest polarization at the end of the window, in line with the sharper liberal-versus-statist cleavage that followed Maastricht and the 1993 conservative landslide. Immigration peaks already in 1968, in the immediate post-colonial context, and unemployment peaks in 1962. None of this is a causal reading of the numbers. It simply gives some face validity for the measure.
-
-The second finding, and the one we find most interesting, is the central answer to the \emph{how extreme are extremes?} question. The lexical spectrum we extract is not unidimensional, and this does not follow mechanically from how the axis is built: $\hat{\mathbf{d}}$ is fitted without ever seeing the extreme vs.\ moderate distinction. The non-monotonicity does not appear in the same form on both ends of the spectrum. On the left, the reversal is partial and theme-specific: the PS sits further from the centre than the PCF on three of the eight themes (\textit{famille}, \textit{immigration}, \textit{social}), while on the other five the PCF is more distinctive as one would expect. On the right, on a 1993-only axis, the reversal is more systematic: the FN projects to the left of the RPR/UDF on all eight themes. The two patterns therefore differ in scope, but they share the same kind of failure of the implicit ``extremes are most distinctive'' assumption. The ALC axis is capturing how differently words are used, not how ideologically distant parties are from one another. On the left, a far-left party can share part of its denunciatory register with the rest of the left and end up relatively close to the centre on the themes where the PS develops its own technocratic vocabulary; on the right, the mainstream RPR/UDF's specialised liberal-economic register on family, taxation and education projects further from the left centroid than the FN's broader nationalist-populist register.
-
-A separate pattern depends on the reference window and concerns the two political families that exist almost exclusively at the end of our corpus: the ecologists in 1993 and the FN essentially after 1988. Both shift substantially when we move from the aggregated 1958--1993 axis to a 1993-only axis. The ecologists move from right of the right bloc to next to the PCF; the FN moves from the rightmost extreme to the left of the RPR/UDF. Neither reading is a mistake. The first answers how these late-arriving families look against a 35-year reference; the second answers how they look against their own political context. We report both because the gap between them is itself informative: rhetorical registers shift over decades, and in a multi-party corpus spanning that much time the choice of reference is a modelling decision the original conText protocol does not make explicit.
 
 \section{Conclusion}
 
@@ -283,6 +276,8 @@ A natural extension would be to apply the same method to French parliamentary de
 
 \section*{Acknowledgments}
 This work was carried out within the NLP course at ENSAE Paris (2025--2026); I warmly thank my instructor for providing the Archelec corpus and for the class sessions that made this project possible. I also wish to thank Alessandro Riboni, for whom I work as a research assistant at \'Ecole Polytechnique on closely related embedding methods applied to political text: many of the analytical choices in this paper were shaped by our ongoing collaboration. Finally, I thank the Archelec project at Sciences Po / CEVIPOF for making the digitized \emph{professions de foi} publicly available, and the ALC Embeddings project (Wirsching et al.) for the pre-computed multilingual transformation matrices.
+
+\clearpage
 
 \begin{thebibliography}{10}
 
